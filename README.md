@@ -182,6 +182,8 @@ pip install huggingface_hub
 - NVIDIA GPU recommended (for VRAM detection features), but works on CPU.
 - Internet connection (for live listings/downloads). Benchmarks and catalog are offline-available.
 
-## License
+---
 
-[Apache 2.0](LICENSE)
+Copyright © 2026 Dan Park.
+Released under the [Apache License 2.0](LICENSE).
+Made with ❤️ in California.
