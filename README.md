@@ -113,17 +113,18 @@ To detect meetings in your transcripts, run:
 python find_meetings.py --provider local --model pick
 ```
 
-This will generate two summary files in the transcript directory:
+This will generate three files in the output directory (default: current directory):
 
 1. `meetings_summary.txt`: A quick text overview of files with confirmed meetings.
 2. `found_meetings.csv`: A structured CSV file with columns for File, Has Meeting, Confidence, and Reason.
+3. `detection_report.csv`: All detection results, used to resume interrupted scans and as input for the comparison tool below.
 
 ## Model Accuracy Comparison
 
 To find out which model works best for your specific audio data (e.g., finding "hidden" meetings), use the comparison tool:
 
 ```bash
-python compare_models.py --report detection_report.json
+python compare_models.py --report detection_report.csv --csv
 ```
 
 **What it does:**
@@ -168,6 +169,22 @@ Here is how the top tiers compare for **noisy outdoor audio**:
 
 For most users, **`base.en`** is the only model you need. It offers the **best balance** (High Discovery + Good Quality). Only use `large-v3` as a second pass on confirmed files.
 
+## Everything else in this repository
+
+The benchmark browser above is only one part; the scripts that produced and consumed the transcripts are here too:
+
+| Script | What it does |
+|---|---|
+| `transcribe_standard.py` | Batch-transcribe a folder of media files with standard OpenAI Whisper; resumable |
+| `install_whisper_models.py` / `install_timestamp_models.py` | Auto-download Whisper / Qwen2.5-VL models from HuggingFace |
+| `timestamp_engine.py` | Extract burned-in timestamps from video with Qwen2.5-VL-7B |
+| `assess_quality.py` | Grade transcript quality with a local LLM (see above) |
+| `count_transcript_lines.py` | Count total / repeating / non-repeating lines per transcript |
+| `delete_low_transcript_videos.py` | Delete videos whose transcripts have too few non-repeating lines |
+| `find_duplicates.py` | MD5-based duplicate finder with optional deletion |
+| `verify_gpu.py` / `diagnose_llama.py` | GPU/CUDA/llama-cpp environment checks |
+| `install_libraries.py`, `activate_venv.ps1`, `activate_whisper_standard.ps1`, `run_install_temp.bat` | Set up and activate the `~/venvs/meetings` and `~/venvs/whisper-standard` environments (Windows-oriented) |
+
 ## Installation
 
 Requires Python 3.8+ and `huggingface_hub`.
@@ -176,11 +193,17 @@ Requires Python 3.8+ and `huggingface_hub`.
 pip install huggingface_hub
 ```
 
+Meeting detection needs its own environment (llama-cpp and friends): `python install_libraries.py` creates a `meetings` virtualenv under `~/venvs/`, then `activate_venv.ps1` activates it (Windows). Transcription with standard Whisper needs the `openai-whisper` package in the `whisper-standard` environment.
+
 ## Requirements
 
 - Windows, Linux, or macOS.
 - NVIDIA GPU recommended (for VRAM detection features), but works on CPU.
 - Internet connection (for live listings/downloads). Benchmarks and catalog are offline-available.
+
+## Network
+
+Model browsing and downloads talk to HuggingFace. Meeting detection runs **locally by default** (GGUF via llama-cpp); it only sends transcript text to a cloud LLM provider (Gemini, OpenAI, or Claude) if you pass `--provider gemini|openai|claude` along with your own `--api-key`. No other telemetry exists.
 
 ---
 
